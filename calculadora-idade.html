@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de Compatibilidade com a Bezinha</title>
+<style>
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: linear-gradient(135deg, #4c1d95 0%, #7c3aed 35%, #db2777 100%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+    padding: 20px;
+  }
+  .card {
+    background: #fff;
+    padding: 36px 32px;
+    border-radius: 24px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+    width: 100%;
+    max-width: 480px;
+  }
+  h1 {
+    font-size: 24px;
+    margin: 0 0 22px;
+    text-align: center;
+    color: #222;
+  }
+  label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 14px;
+    color: #555;
+  }
+  input[type="date"] {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 15px;
+    margin-bottom: 16px;
+  }
+  button {
+    width: 100%;
+    padding: 12px;
+    background: linear-gradient(135deg, #7c3aed, #db2777);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(124, 58, 237, 0.4);
+  }
+  #resultado {
+    margin-top: 22px;
+    text-align: center;
+    font-size: 18px;
+    color: #111;
+    min-height: 24px;
+  }
+  .signos-linha {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin: 18px 0 8px;
+  }
+  .signo-badge {
+    display: inline-block;
+    padding: 9px 18px;
+    border-radius: 999px;
+    font-size: 17px;
+    font-weight: bold;
+    white-space: nowrap;
+  }
+  .signos-versus {
+    font-size: 14px;
+    color: #999;
+    font-weight: bold;
+  }
+  .compat-box {
+    margin-top: 22px;
+    padding-top: 22px;
+    border-top: 2px dashed #eee;
+    text-align: left;
+  }
+  .compat-titulo {
+    font-size: 19px;
+    font-weight: bold;
+    margin-bottom: 12px;
+    text-align: center;
+  }
+  .compat-barra-fundo {
+    background: #e5e7eb;
+    border-radius: 999px;
+    height: 20px;
+    overflow: hidden;
+    margin-bottom: 10px;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.15);
+  }
+  .compat-barra-preenchida {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.6s ease-out;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+  }
+  .compat-percentual {
+    font-size: 26px;
+    font-weight: 800;
+    text-align: center;
+    margin-bottom: 14px;
+  }
+  .comparacao-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+  .comparacao-coluna {
+    background: #faf7ff;
+    border-radius: 16px;
+    padding: 16px;
+  }
+  .comparacao-coluna h3 {
+    margin: 0 0 10px;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: #8a8a8a;
+    text-align: center;
+  }
+  .comparacao-badges {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .comparacao-badges .signo-badge {
+    text-align: center;
+    font-size: 14px;
+    padding: 7px 10px;
+  }
+  .comparacao-texto {
+    font-size: 13px;
+    line-height: 1.55;
+    color: #444;
+  }
+  .gif-container {
+    margin-top: 18px;
+  }
+  .gif-container img {
+    width: 100%;
+    border-radius: 18px;
+    display: block;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+  }
+  .gif-loading {
+    font-size: 13px;
+    color: #aaa;
+    margin-top: 14px;
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <h1>💘 Calculadora de Compatibilidade com a Bezinha</h1>
+  <form id="form-idade">
+    <label for="nascimento">Data de nascimento</label>
+    <input type="date" id="nascimento" required>
+    <button type="submit">Calcular</button>
+  </form>
+  <div id="resultado"></div>
+</div>
+
+<script>
+  function calcularSignoSolar(data) {
+    const dia = data.getDate();
+    const mes = data.getMonth() + 1; // 1-12
+
+    const signos = [
+      { nome: 'Capricórnio', de: [12, 22], ate: [1, 19] },
+      { nome: 'Aquário',     de: [1, 20],  ate: [2, 18] },
+      { nome: 'Peixes',      de: [2, 19],  ate: [3, 20] },
+      { nome: 'Áries',       de: [3, 21],  ate: [4, 19] },
+      { nome: 'Touro',       de: [4, 20],  ate: [5, 20] },
+      { nome: 'Gêmeos',      de: [5, 21],  ate: [6, 20] },
+      { nome: 'Câncer',      de: [6, 21],  ate: [7, 22] },
+      { nome: 'Leão',        de: [7, 23],  ate: [8, 22] },
+      { nome: 'Virgem',      de: [8, 23],  ate: [9, 22] },
+      { nome: 'Libra',       de: [9, 23],  ate: [10, 22] },
+      { nome: 'Escorpião',   de: [10, 23], ate: [11, 21] },
+      { nome: 'Sagitário',   de: [11, 22], ate: [12, 21] },
+    ];
+
+    for (const signo of signos) {
+      const [mesDe, diaDe] = signo.de;
+      const [mesAte, diaAte] = signo.ate;
+
+      if (mesDe === mesAte) {
+        if (mes === mesDe && dia >= diaDe && dia <= diaAte) return signo.nome;
+      } else if (mesDe > mesAte) {
+        // intervalo que vira o ano (ex: Capricórnio: 22/12 a 19/01)
+        if ((mes === mesDe && dia >= diaDe) || (mes === mesAte && dia <= diaAte)) return signo.nome;
+      } else {
+        if ((mes === mesDe && dia >= diaDe) || (mes === mesAte && dia <= diaAte)) return signo.nome;
+      }
+    }
+    return null;
+  }
+
+  const SIGNO_REFERENCIA = 'Sagitário';
+
+  const INFO_SIGNOS = {
+    'Áries':       { elemento: 'Fogo',  modalidade: 'Cardinal' },
+    'Touro':       { elemento: 'Terra', modalidade: 'Fixo' },
+    'Gêmeos':      { elemento: 'Ar',    modalidade: 'Mutável' },
+    'Câncer':      { elemento: 'Água',  modalidade: 'Cardinal' },
+    'Leão':        { elemento: 'Fogo',  modalidade: 'Fixo' },
+    'Virgem':      { elemento: 'Terra', modalidade: 'Mutável' },
+    'Libra':       { elemento: 'Ar',    modalidade: 'Cardinal' },
+    'Escorpião':   { elemento: 'Água',  modalidade: 'Fixo' },
+    'Sagitário':   { elemento: 'Fogo',  modalidade: 'Mutável' },
+    'Capricórnio': { elemento: 'Terra', modalidade: 'Cardinal' },
+    'Aquário':     { elemento: 'Ar',    modalidade: 'Fixo' },
+    'Peixes':      { elemento: 'Água',  modalidade: 'Mutável' },
+  };
+
+  const ESTILO_ELEMENTO = {
+    'Fogo':  { emoji: '🔥', cor: '#f97316', fundo: '#fff1e0' },
+    'Terra': { emoji: '🌍', cor: '#16a34a', fundo: '#e7fbef' },
+    'Ar':    { emoji: '💨', cor: '#8b5cf6', fundo: '#f2ecff' },
+    'Água':  { emoji: '💧', cor: '#0ea5e9', fundo: '#e4f6ff' },
+  };
+
+  const ESTILO_MODALIDADE = {
+    'Cardinal': { emoji: '🚦', cor: '#db2777', fundo: '#fce7f3' },
+    'Fixo':     { emoji: '🗿', cor: '#7c3aed', fundo: '#ede9fe' },
+    'Mutável':  { emoji: '🌊', cor: '#0891b2', fundo: '#cffafe' },
+  };
+
+  const PARES_ELEMENTOS_COMPLEMENTARES = [
+    ['Fogo', 'Ar'],
+    ['Terra', 'Água'],
+  ];
+
+  function compararElementos(elementoA, elementoB) {
+    if (elementoA === elementoB) {
+      return { pontos: 90, texto: `Vocês dois são puro ${elementoA}! ${ESTILO_ELEMENTO[elementoA].emoji} É quase como se reconhecessem a própria energia no espelho — sintonia à flor da pele. Dá muito certo!` };
+    }
+    const saoComplementares = PARES_ELEMENTOS_COMPLEMENTARES.some(
+      ([a, b]) => (a === elementoA && b === elementoB) || (a === elementoB && b === elementoA)
+    );
+    if (saoComplementares) {
+      return { pontos: 75, texto: `${elementoA} ${ESTILO_ELEMENTO[elementoA].emoji} e ${elementoB} ${ESTILO_ELEMENTO[elementoB].emoji} formam aquela dupla clássica que se alimenta bem uma da outra. Combina que é uma beleza!` };
+    }
+    return { pontos: 65, texto: `${elementoA} ${ESTILO_ELEMENTO[elementoA].emoji} e ${elementoB} ${ESTILO_ELEMENTO[elementoB].emoji} são bem diferentes, e é exatamente isso que deixa tudo interessante — um traz o que o outro não tem, e no fim se completam!` };
+  }
+
+  function compararModalidades(modalidadeA, modalidadeB) {
+    if (modalidadeA === modalidadeB) {
+      return { pontos: 70, texto: `Os dois são ${modalidadeA}s: mesma pegada, mesmo ritmo. Sincronia total na hora de decidir junto!` };
+    }
+    return { pontos: 75, texto: `${modalidadeA} e ${modalidadeB} se equilibram gostoso — um puxa, o outro ajusta. Parceria que funciona!` };
+  }
+
+  function faixaCompatibilidade(percentual) {
+    if (percentual >= 80) return { rotulo: 'Sintonia surreal', emoji: '🚀', cor: '#16a34a' };
+    if (percentual >= 65) return { rotulo: 'Boa vibe garantida', emoji: '✨', cor: '#0891b2' };
+    return { rotulo: 'Combinação cheia de potencial', emoji: '🌱', cor: '#db2777' };
+  }
+
+  function calcularCompatibilidade(signoA, signoB) {
+    const infoA = INFO_SIGNOS[signoA];
+    const infoB = INFO_SIGNOS[signoB];
+
+    const elemento = compararElementos(infoA.elemento, infoB.elemento);
+    const modalidade = compararModalidades(infoA.modalidade, infoB.modalidade);
+
+    const percentual = Math.round(elemento.pontos * 0.6 + modalidade.pontos * 0.4);
+    const faixa = faixaCompatibilidade(percentual);
+
+    return { percentual, faixa, elemento, modalidade };
+  }
+
+  const GIFS_POSITIVOS = [
+    'https://media.giphy.com/media/l22UZKdvTfLXKrZZws/giphy.gif',   // confete
+    'https://media.giphy.com/media/yGb67d5FWk6zEsoyLy/giphy.gif',   // confete
+    'https://media.giphy.com/media/vIXi63cRp9BAPuYoHD/giphy.gif',   // aplausos
+    'https://media.giphy.com/media/dCC2gFuqAkC0fmfAyt/giphy.gif',   // aplausos
+    'https://media.giphy.com/media/YbXtbKoi2ZUOc/giphy.gif',        // dança
+    'https://media.giphy.com/media/pGqS5MyDrulwY1FS2R/giphy.gif',   // dança
+    'https://media.giphy.com/media/uzDrXvQErePyj4oZae/giphy.gif',   // confete
+    'https://media.giphy.com/media/gK3SeqqPgB8rkxyCDf/giphy.gif',   // dança
+    'https://media.giphy.com/media/l3vR4ugjd7PJ1AJIk/giphy.gif',    // confete
+    'https://media.giphy.com/media/ujwixJdAtzJniNy9rl/giphy.gif',   // yes/comemoração
+    'https://media.giphy.com/media/A96iDNza8fPDEn1DhM/giphy.gif',   // yes/comemoração
+  ];
+
+  function pegarGifAleatorio() {
+    return GIFS_POSITIVOS[Math.floor(Math.random() * GIFS_POSITIVOS.length)];
+  }
+
+  document.getElementById('form-idade').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const valor = document.getElementById('nascimento').value;
+    const resultado = document.getElementById('resultado');
+
+    if (!valor) return;
+
+    const nascimento = new Date(valor + 'T00:00:00');
+    const hoje = new Date();
+
+    if (nascimento > hoje) {
+      resultado.textContent = 'A data informada está no futuro.';
+      return;
+    }
+
+    const signo = calcularSignoSolar(nascimento);
+    const compat = calcularCompatibilidade(signo, SIGNO_REFERENCIA);
+
+    const elementoA = INFO_SIGNOS[signo].elemento;
+    const elementoB = INFO_SIGNOS[SIGNO_REFERENCIA].elemento;
+    const modalidadeA = INFO_SIGNOS[signo].modalidade;
+    const modalidadeB = INFO_SIGNOS[SIGNO_REFERENCIA].modalidade;
+
+    const estiloElementoA = ESTILO_ELEMENTO[elementoA];
+    const estiloElementoB = ESTILO_ELEMENTO[elementoB];
+    const estiloModalidadeA = ESTILO_MODALIDADE[modalidadeA];
+    const estiloModalidadeB = ESTILO_MODALIDADE[modalidadeB];
+
+    resultado.innerHTML = `
+      <div class="signos-linha">
+        <span class="signo-badge" style="background:${estiloElementoA.fundo}; color:${estiloElementoA.cor}">${estiloElementoA.emoji} ${signo}</span>
+        <span class="signos-versus">VS</span>
+        <span class="signo-badge" style="background:${estiloElementoB.fundo}; color:${estiloElementoB.cor}">${estiloElementoB.emoji} ${SIGNO_REFERENCIA}</span>
+      </div>
+
+      <div class="compat-box">
+        <div class="compat-titulo">${compat.faixa.emoji} ${compat.faixa.rotulo}!</div>
+        <div class="compat-barra-fundo">
+          <div class="compat-barra-preenchida" style="width: ${compat.percentual}%; background: ${compat.faixa.cor};"></div>
+        </div>
+        <div class="compat-percentual" style="color: ${compat.faixa.cor}">${compat.percentual}% de compatibilidade</div>
+
+        <div class="comparacao-grid">
+          <div class="comparacao-coluna">
+            <h3>Elemento</h3>
+            <div class="comparacao-badges">
+              <span class="signo-badge" style="background:${estiloElementoA.fundo}; color:${estiloElementoA.cor}">${estiloElementoA.emoji} ${elementoA}</span>
+              <span class="signo-badge" style="background:${estiloElementoB.fundo}; color:${estiloElementoB.cor}">${estiloElementoB.emoji} ${elementoB}</span>
+            </div>
+            <div class="comparacao-texto">${compat.elemento.texto}</div>
+          </div>
+          <div class="comparacao-coluna">
+            <h3>Modalidade</h3>
+            <div class="comparacao-badges">
+              <span class="signo-badge" style="background:${estiloModalidadeA.fundo}; color:${estiloModalidadeA.cor}">${estiloModalidadeA.emoji} ${modalidadeA}</span>
+              <span class="signo-badge" style="background:${estiloModalidadeB.fundo}; color:${estiloModalidadeB.cor}">${estiloModalidadeB.emoji} ${modalidadeB}</span>
+            </div>
+            <div class="comparacao-texto">${compat.modalidade.texto}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="gif-container">
+        <img src="${pegarGifAleatorio()}" alt="Gif comemorativo">
+      </div>
+    `;
+  });
+</script>
+
+</body>
+</html>
